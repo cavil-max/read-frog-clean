@@ -2,13 +2,13 @@
 
 > 配套文档：`01-安全审计报告.md`、`02-本地化改造设计.md`。
 > 总原则：**先写失败测试（RED）→ 最小实现（GREEN）→ 重构（REFACTOR）**；每个里程碑以全量测试绿 + lint + type-check 收尾。
-> 测试约定（详见探索报告 exp-3）：Vitest + WxtVitest；`__tests__/` 同目录放置；fetch 用 `vi.stubGlobal`；AI SDK 用 `vi.hoisted` + `vi.mock`；无 e2e/无快照。
+> 测试约定（详见探索报告 exp-3）：Vitest + WxtVitest；`__tests__/` 同目录放置；fetch 用 `vi.stubGlobal`；AI SDK 用 `vi.hoisted` + `vi.mock`；无快照。E2E 冒烟独立于 Vitest，见 `e2e/README.md`。
 
 ## 0. 前置环境（一次性）
 
 1. Node ≥ 26.7（`devEngines.onFail: download` 自动处理）、pnpm 11.22。
 2. `pnpm install --frozen-lockfile`（当前 checkout 未装依赖）。删除依赖的里程碑后需重新 install 更新 lockfile。
-3. 标准验证命令：`SKIP_FREE_API=true pnpm test`、`pnpm lint`、`pnpm type-check`、`pnpm fmt:check`。
+3. 标准验证命令：`SKIP_FREE_API=true pnpm test`、`pnpm test:e2e`（真实 Chromium 冒烟，运行说明见 `e2e/README.md`）、`pnpm lint`、`pnpm type-check`、`pnpm fmt:check`。
 4. 备注：本 fork 不上游发布，按 AGENTS.md 不创建 changeset（如需发布流程再补）。
 
 ---
