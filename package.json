@@ -34,7 +34,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.31",
+    "@ai-sdk/openai-compatible": "^3.0.39",
     "@babel/runtime": "^8.0.0",
     "@base-ui/react": "^1.7.0",
     "@codemirror/lang-css": "^6.3.1",
@@ -66,7 +66,7 @@
     "@webext-core/match-patterns": "2.0.0",
     "@webext-core/messaging": "^4.0.0",
     "@wxt-dev/i18n": "^0.2.7",
-    "ai": "^7.0.66",
+    "ai": "^7.0.83",
     "case-anything": "^3.1.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
