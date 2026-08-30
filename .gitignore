@@ -33,6 +33,8 @@ web-ext.config.ts
 !.env.local.example
 
 coverage/
+test-results/
+playwright-report/
 .turbo/
 .nx/
 .claude/worktrees/
