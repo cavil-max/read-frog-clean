@@ -13,5 +13,5 @@ allowBuilds:
   core-js: true
   esbuild: true
   msw: true
-  nx: true
+  nx: set this to true or false
   spawn-sync: true

@@ -15,10 +15,7 @@ import { fileURLToPath } from "node:url"
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..")
 const SRC = join(ROOT, "src")
 const OUT_FILE = join(SRC, "utils/iconify/generated-icons.ts")
-const ICONS_JSON = join(
-  ROOT,
-  "node_modules/@iconify-json/tabler/icons.json",
-)
+const ICONS_JSON = join(ROOT, "node_modules/@iconify-json/tabler/icons.json")
 
 function walk(dir) {
   const out = []
@@ -47,9 +44,7 @@ function staticIconNames(content) {
 /** String literals of the curated icon options array. */
 function curatedIconNames(filePath) {
   const content = readFileSync(filePath, "utf8")
-  return [...content.matchAll(/"([^"]+)"/g)]
-    .map((m) => m[1])
-    .filter((v) => v.includes(":"))
+  return [...content.matchAll(/"([^"]+)"/g)].map((m) => m[1]).filter((v) => v.includes(":"))
 }
 
 const names = new Set()

@@ -88,5 +88,14 @@
     ],
     "vitest/no-identical-title": "error",
     "vitest/prefer-hooks-on-top": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["e2e/**"],
+      "rules": {
+        "react/rules-of-hooks": "off",
+        "eslint/no-empty-pattern": "off"
+      }
+    }
+  ]
 }

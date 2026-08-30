@@ -3,10 +3,7 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { CURATED_ICON_OPTIONS } from "@/entrypoints/options/pages/custom-actions/action-config-form/icon-field-options"
-import {
-  OFFLINE_ICONS,
-  OFFLINE_ICON_NAMES,
-} from "@/utils/iconify/generated-icons"
+import { OFFLINE_ICONS, OFFLINE_ICON_NAMES } from "@/utils/iconify/generated-icons"
 
 const ROOT_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..")
 const SRC_DIR = join(ROOT_DIR, "src")
@@ -104,9 +101,9 @@ describe("registerOfflineIcons", () => {
     registerOfflineIcons()
 
     const offlineFetch = setFetchMock.mock.calls[0]![0] as typeof fetch
-    await expect(offlineFetch("https://api.iconify.design/tabler.json?icons=sparkles")).rejects.toThrow(
-      "iconify API disabled",
-    )
+    await expect(
+      offlineFetch("https://api.iconify.design/tabler.json?icons=sparkles"),
+    ).rejects.toThrow("iconify API disabled")
   })
 
   it("accepts only whitelisted offline icon names", async () => {

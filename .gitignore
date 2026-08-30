@@ -13,7 +13,6 @@ stats.html
 stats-*.html
 stats-*.json
 .wxt
-web-ext.config.ts
 
 # Editor directories and files
 .vscode/*
@@ -35,9 +34,6 @@ web-ext.config.ts
 coverage/
 test-results/
 playwright-report/
-.turbo/
-.nx/
-.claude/worktrees/
 
 tsconfig.local.json
 
@@ -45,8 +41,6 @@ docs/*
 !docs/local-only
 
 /repos
-
-scripts/output/
 
 reference/
 .gstack/

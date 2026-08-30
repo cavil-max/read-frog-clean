@@ -1,4 +1,7 @@
+import type { E2EChromeApi } from "./fixtures/extension-fixture"
 import { expect, test } from "./fixtures/extension-fixture"
+
+declare const chrome: E2EChromeApi
 
 test("floating ball is injected on pages and its menu opens", async ({ extension }) => {
   await extension.seedProvider()
@@ -33,7 +36,9 @@ test("'Disable for this site' persists and hides the ball after reload", async (
   await expect
     .poll(() =>
       extension.evaluateInServiceWorker(async () => {
-        const { config } = await chrome.storage.local.get("config")
+        const { config } = (await chrome.storage.local.get("config")) as {
+          config: { floatingButton: { disabledFloatingButtonPatterns?: string[] } }
+        }
         return config.floatingButton.disabledFloatingButtonPatterns ?? []
       }),
     )

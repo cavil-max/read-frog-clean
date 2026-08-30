@@ -10,4 +10,4 @@
 ## PR Notes
 
 - PR titles must use conventional commit format, such as `fix(subtitles): ...`; avoid extra prefixes like `[codex]`.
-- This fork does not publish to the upstream release pipeline; skip `.changeset/*` files unless re-enabling releases.
+- This fork does not publish to the upstream release pipeline; the changesets release config has been removed.

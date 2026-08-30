@@ -13,6 +13,19 @@ import {
 import { startMockLLMServer, type MockLLMServer } from "./mock-llm-server"
 import { startTestSite, type TestSite } from "./test-site"
 
+// Minimal ambient type for the `chrome.*` API used inside the service-worker
+// evaluate scopes below — typed enough for what the fixture seeds.
+export interface E2EChromeApi {
+  storage: {
+    local: {
+      get(key: string): Promise<Record<string, unknown>>
+      set(items: Record<string, unknown>): Promise<void>
+    }
+  }
+}
+
+declare const chrome: E2EChromeApi
+
 export type TestFixtures = {
   extension: E2EContext
 }
@@ -48,7 +61,8 @@ export interface E2EContext {
    * providerId reference stays valid.
    */
   seedProvider(): Promise<void>
-  evaluateInServiceWorker<A, T>(fn: (arg: A) => T, arg: A): Promise<T>
+  /** Run code in the extension's background service worker. */
+  evaluateInServiceWorker<T>(fn: () => T): Promise<T>
   /** Assert no collected issue falls outside the documented benign noise. */
   assertNoErrors(): void
   close(): Promise<void>
@@ -114,9 +128,6 @@ async function launchExtension(): Promise<E2EContext> {
         recordIssue({ kind: "worker-console-error", source: worker.url(), message: message.text() })
       }
     })
-    worker.on("error", (error: Error) => {
-      recordIssue({ kind: "worker-error", source: worker.url(), message: error.message })
-    })
   }
   const trackPage = (page: Page) => {
     page.on("console", (message) => {
@@ -162,31 +173,30 @@ async function launchExtension(): Promise<E2EContext> {
         // The background initializes the config asynchronously on install;
         // wait for it rather than racing the running test.
         const deadline = Date.now() + 10_000
-        let stored: { config?: unknown } = {}
-        do {
+        let stored = await chrome.storage.local.get("config")
+        while (!stored.config && Date.now() < deadline) {
+          await new Promise<void>((done) => setTimeout(done, 100))
           stored = await chrome.storage.local.get("config")
-          if (stored.config) break
-          await new Promise((resolve) => setTimeout(resolve, 100))
-        } while (Date.now() < deadline)
+        }
         const config = stored.config
         if (!config) {
           throw new Error("No config found in chrome.storage.local — extension did not initialize")
         }
-        const providersConfig = (config.providersConfig as Array<Record<string, unknown>>).map(
-          (provider) =>
-            provider.provider === "openai-compatible"
-              ? {
-                  ...provider,
-                  enabled: true,
-                  baseURL: mockBaseURL,
-                  apiKey: "mock-api-key",
-                  model: {
-                    model: "use-custom-model",
-                    isCustomModel: true,
-                    customModel: "mock-model",
-                  },
-                }
-              : provider,
+        const configObj = config as { providersConfig: Array<Record<string, unknown>> }
+        const providersConfig = configObj.providersConfig.map((provider) =>
+          provider.provider === "openai-compatible"
+            ? {
+                ...provider,
+                enabled: true,
+                baseURL: mockBaseURL,
+                apiKey: "mock-api-key",
+                model: {
+                  model: "use-custom-model",
+                  isCustomModel: true,
+                  customModel: "mock-model",
+                },
+              }
+            : provider,
         )
         await chrome.storage.local.set({ config: { ...config, providersConfig } })
         // Match the extension's own `config$` metadata so a service-worker
@@ -201,8 +211,8 @@ async function launchExtension(): Promise<E2EContext> {
       await extension.backgroundWorker.evaluate(() => new Promise((r) => setTimeout(r, 500)))
     },
 
-    evaluateInServiceWorker<A, T>(fn: (arg: A) => T, arg: A): Promise<T> {
-      return extension.backgroundWorker.evaluate(fn, arg)
+    evaluateInServiceWorker<T>(fn: () => T): Promise<T> {
+      return extension.backgroundWorker.evaluate(fn)
     },
 
     assertNoErrors() {
