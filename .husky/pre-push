@@ -9,5 +9,5 @@ fi
 
 pnpm fmt:check
 pnpm lint
-pnpm test
+SKIP_FREE_API=true pnpm test
 pnpm run check:local-only
