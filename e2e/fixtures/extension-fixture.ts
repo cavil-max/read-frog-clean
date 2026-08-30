@@ -72,9 +72,6 @@ export { expect }
 
 const repoRoot = resolve(fileURLToPath(new URL("../../", import.meta.url)))
 const extensionDir = join(repoRoot, ".output", "chrome-mv3")
-// Directory with the system NSS/NSPr/ALSA libs this container's bundled
-// chromium links against (see e2e/README.md "Browser prerequisites").
-const DEFAULT_LIB_DIR = "/tmp/opencode/pw-libs/root/usr/lib/x86_64-linux-gnu"
 
 /** Error-level output known to be harmless for these specs. */
 const BENIGN_ERROR_PATTERNS: RegExp[] = [/net::ERR_FAILED/i, /Failed to load resource/i]
@@ -96,8 +93,11 @@ async function launchExtension(): Promise<E2EContext> {
   const issues: CollectedIssue[] = []
 
   const userDataDir = mkdtempSync(join(tmpdir(), "read-frog-e2e-"))
-  const libDir = process.env.E2E_PW_LIBS ?? DEFAULT_LIB_DIR
-  const hasLibs = existsSync(join(libDir, "libnss3.so"))
+  // The bundled chromium may link system NSS/NSPr/ALSA libs that this machine
+  // lacks; point E2E_PW_LIBS at a directory containing libnss3.so to inject an
+  // LD_LIBRARY_PATH (see e2e/README.md "Browser prerequisites").
+  const libDir = process.env.E2E_PW_LIBS ?? ""
+  const hasLibs = libDir !== "" && existsSync(join(libDir, "libnss3.so"))
 
   const context = await chromium.launchPersistentContext(join(userDataDir, "profile"), {
     channel: "chromium",

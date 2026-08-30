@@ -25,12 +25,11 @@ There is no system Chrome in this container, so Playwright's bundled Chromium is
 - Playwright 1.60.0 is pinned on purpose: it maps to the `chromium-1223` browser revision that is
   already present in `~/.cache/ms-playwright`. Do **not** bump `@playwright/test` — a newer
   revision requires re-downloading ~170 MB from the (very slow) Playwright CDN.
-- The bundled Chromium links system NSS/NSPr/ALSA libraries that this container lacks. They are
-  staged from Ubuntu 24.04 packages into `/tmp/opencode/pw-libs` and injected via `LD_LIBRARY_PATH`
-  (override the location with `E2E_PW_LIBS`). If the machine has these libraries installed
-  natively, unset `E2E_PW_LIBS` and the env var is simply not set.
-- `sudo install` of OS deps is not available, so `playwright install-deps` cannot run in this
-  container.
+- The bundled Chromium links system NSS/NSPr/ALSA libraries. On machines that lack them (e.g.
+  minimal containers), stage the Ubuntu libs into one dir (`apt-get download libnspr4 libnss3
+libasound2t64 && dpkg-deb -x` each) and point `E2E_PW_LIBS` at the directory containing
+  `libnss3.so`; the fixture injects it via `LD_LIBRARY_PATH`. Without `E2E_PW_LIBS` the system
+  library resolution is used. (`sudo install` of OS deps is not needed for this path.)
 
 ## Design (index)
 
